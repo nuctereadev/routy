@@ -1,11 +1,4 @@
-import serverless from 'serverless-http';
+// Vercel Serverless Function entry point.
+// Exporting the Express app directly lets Vercel invoke it as a (req, res) handler.
 import app from './_lib/app.js';
-
-// Vercel serverless handler. All /api/* requests land here.
-// No basePath: Vercel passes the full original path (/api/...) to Express,
-// and our routes are defined with the /api prefix.
-const handler = serverless(app);
-
-export default async function (req, res) {
-  return handler(req, res);
-}
+export default app;
