@@ -1,7 +1,7 @@
-import { t } from '../i18n.js?v=27';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=27';
-import { openModal, confirmDialog, toast } from '../ui.js?v=27';
-import { escapeHtml as eh } from '../util.js?v=27';
+import { t } from '../i18n.js?v=28';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=28';
+import { openModal, confirmDialog, toast } from '../ui.js?v=28';
+import { escapeHtml as eh } from '../util.js?v=28';
 
 export function render(mount){
   const d = getData();

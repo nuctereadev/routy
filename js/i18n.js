@@ -7,6 +7,7 @@ export const translations = {
       remember:'مرا به خاطر بسپار', forgot:'فراموشی رمز عبور', noAccount:'حساب ندارید؟', hasAccount:'حساب دارید؟', create:'ایجاد حساب',
       loginBtn:'ورود به حساب', registerBtn:'ثبت‌نام', showPass:'نمایش', hidePass:'پنهان',
       demoNote:'حالت دموی محلی — برای استفاده واقعی، احراز هویت واقعی را متصل کنید.',
+prodNote:'ورود امن با دیتابیس Neon — داده‌های شما در فضای ابری ذخیره میشوند.',
       errEmail:'ایمیل معتبر وارد کنید', errPass:'رمز حداقل ۶ کاراکتر', errMatch:'رمزها یکسان نیستند', errName:'نام الزامی است',
       errCreds:'اطلاعات ورود نامعتبر', successReg:'حساب ایجاد شد', successLogin:'خوش آمدید'
     },
@@ -68,6 +69,7 @@ export const translations = {
       remember:'Remember me', forgot:'Forgot password', noAccount:"Don't have an account?", hasAccount:'Already have an account?', create:'Create account',
       loginBtn:'Sign in', registerBtn:'Sign up', showPass:'Show', hidePass:'Hide',
       demoNote:'Local demo mode — connect a real auth provider for production.',
+prodNote:'Secure login backed by Neon database — your data is stored in the cloud.',
       errEmail:'Enter a valid email', errPass:'Password must be at least 6 chars', errMatch:'Passwords do not match', errCreds:'Invalid credentials',
       errName:'Name is required', successReg:'Account created', successLogin:'Welcome back'
     },

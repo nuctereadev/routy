@@ -1,12 +1,12 @@
-import { t } from '../i18n.js?v=27';
-import { getData, addItem } from '../store.js?v=27';
-import { openModal, toast } from '../ui.js?v=27';
-import { escapeHtml as eh } from '../util.js?v=27';
-import { openTaskForm } from './tasks.js?v=27';
+import { t } from '../i18n.js?v=28';
+import { getData, addItem } from '../store.js?v=28';
+import { openModal, toast } from '../ui.js?v=28';
+import { escapeHtml as eh } from '../util.js?v=28';
+import { openTaskForm } from './tasks.js?v=28';
 
 function refreshView(){
   const name = (window.location.hash||'#dashboard').replace('#','')||'dashboard';
-  import('../router.js?v=27').then(r=> r.navigate(name));
+  import('../router.js?v=28').then(r=> r.navigate(name));
 }
 
 export function open(type='task'){

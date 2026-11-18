@@ -1,6 +1,7 @@
-import { t } from '../i18n.js?v=27';
-import { login, register } from '../auth.js?v=27';
-import { toast } from '../ui.js?v=27';
+import { t } from '../i18n.js?v=28';
+import { login, register } from '../auth.js?v=28';
+import { toast } from '../ui.js?v=28';
+import { USE_API } from '../config.js?v=28';
 
 export function render(mount, {onAuth}){
   let mode = 'login';
@@ -9,7 +10,7 @@ export function render(mount, {onAuth}){
       <div class="auth-wrap">
         <div class="auth-card">
           <h1 class="auth-title">ROUTY</h1>
-          <p class="auth-sub">${t('auth.demoNote')}</p>
+          <p class="auth-sub">${USE_API ? t('auth.prodNote') : t('auth.demoNote')}</p>
           <div class="auth-tabs">
             <button class="auth-tab ${mode==='login'?'is-active':''}" data-mode="login">${t('auth.login')}</button>
             <button class="auth-tab ${mode==='register'?'is-active':''}" data-mode="register">${t('auth.register')}</button>
