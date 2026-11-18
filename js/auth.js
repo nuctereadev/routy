@@ -1,8 +1,8 @@
 // ROUTY authentication.
 // When API_BASE is configured (js/config.js), auth goes through the ROUTY backend
 // (Neon Function + Postgres). Otherwise falls back to local demo mode (localStorage).
-import { uid, now } from './util.js?v=26';
-import { api, USE_API, setToken, getToken } from './api.js?v=26';
+import { uid, now } from './util.js?v=27';
+import { api, USE_API, setToken, getToken } from './api.js?v=27';
 
 const USERS_KEY = 'routy_users';
 const SESSION_KEY = 'routy_session';

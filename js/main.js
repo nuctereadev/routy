@@ -1,22 +1,22 @@
-import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=26';
-import { getLang, setLang } from './i18n.js?v=26';
-import { t } from './i18n.js?v=26';
-import { isAuthenticated, currentUser, logout } from './auth.js?v=26';
-import { getData, load } from './store.js?v=26';
-import { registerRoute, initRouter, navigate } from './router.js?v=26';
-import { toast } from './ui.js?v=26';
+import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=27';
+import { getLang, setLang } from './i18n.js?v=27';
+import { t } from './i18n.js?v=27';
+import { isAuthenticated, currentUser, logout } from './auth.js?v=27';
+import { getData, load } from './store.js?v=27';
+import { registerRoute, initRouter, navigate } from './router.js?v=27';
+import { toast } from './ui.js?v=27';
 
 // Import views
-import * as AuthView from './views/auth.js?v=26';
-import * as Dashboard from './views/dashboard.js?v=26';
-import * as Goals from './views/goals.js?v=26';
-import * as Tasks from './views/tasks.js?v=26';
-import * as Planner from './views/planner.js?v=26';
-import * as Habits from './views/habits.js?v=26';
-import * as Journal from './views/journal.js?v=26';
-import * as Stats from './views/stats.js?v=26';
-import * as Settings from './views/settings.js?v=26';
-import * as Search from './views/search.js?v=26';
+import * as AuthView from './views/auth.js?v=27';
+import * as Dashboard from './views/dashboard.js?v=27';
+import * as Goals from './views/goals.js?v=27';
+import * as Tasks from './views/tasks.js?v=27';
+import * as Planner from './views/planner.js?v=27';
+import * as Habits from './views/habits.js?v=27';
+import * as Journal from './views/journal.js?v=27';
+import * as Stats from './views/stats.js?v=27';
+import * as Settings from './views/settings.js?v=27';
+import * as Search from './views/search.js?v=27';
 
 function shell(){
   const root = document.getElementById('root');
@@ -94,12 +94,20 @@ async function afterAuth(){
   document.getElementById('auth-root').innerHTML='';
   document.getElementById('auth-root').style.display='none';
   document.getElementById('app-shell').style.display='';
-  await load();
+  try {
+    await load();
+  } catch(e){
+    console.error(e);
+    alert('خطا در بارگذاری داده‌ها. لطفاً دوباره وارد شوید.');
+    (await import('./auth.js?v=27')).logout();
+    showAuth();
+    return;
+  }
   // hydrate categories/planner/settings from API if configured
   try {
-    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=26');
+    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=27');
     await loadCategories(); await loadPlanner(); await loadSettings();
-  } catch(e){}
+  } catch(e){ console.warn(e); }
   applyI18nStatic();
   updateDate();
   initRouter();
@@ -143,7 +151,7 @@ function bindTopControls(){
   if(moreBtn){
     moreBtn.addEventListener('click', e=>{
       e.preventDefault();
-      import('./ui.js?v=26').then(ui=>{
+      import('./ui.js?v=27').then(ui=>{
         import('/js/i18n.js?cb=' + Date.now()).then(i18n=>{
           const tt = i18n.t;
           const items = [
@@ -182,7 +190,7 @@ async function boot(){
     // verify session against backend in API mode
     if(window.ROUTY_API_BASE){
       try {
-        const { verifySession } = await import('./auth.js?v=26');
+        const { verifySession } = await import('./auth.js?v=27');
         const u = await verifySession();
         if(!u){ showAuth(); return; }
       } catch(e){ showAuth(); return; }
@@ -194,7 +202,7 @@ async function boot(){
 }
 
 // Quick add global
-window.quickAdd = (type)=>{ import('./views/quickadd.js?v=26').then(m=>m.open(type)); };
+window.quickAdd = (type)=>{ import('./views/quickadd.js?v=27').then(m=>m.open(type)); };
 
 (async () => { try { await boot(); } catch(e) {
   const box = document.createElement('div');

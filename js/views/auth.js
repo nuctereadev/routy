@@ -1,6 +1,6 @@
-import { t } from '../i18n.js?v=26';
-import { login, register } from '../auth.js?v=26';
-import { toast } from '../ui.js?v=26';
+import { t } from '../i18n.js?v=27';
+import { login, register } from '../auth.js?v=27';
+import { toast } from '../ui.js?v=27';
 
 export function render(mount, {onAuth}){
   let mode = 'login';

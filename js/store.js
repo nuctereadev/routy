@@ -1,6 +1,6 @@
-import { uid, now, deepClone } from './util.js?v=26';
-import { currentUser } from './auth.js?v=26';
-import { api, USE_API } from './api.js?v=26';
+import { uid, now, deepClone } from './util.js?v=27';
+import { currentUser } from './auth.js?v=27';
+import { api, USE_API } from './api.js?v=27';
 
 const DATA_VERSION = 1;
 
@@ -48,7 +48,9 @@ export async function load(){
       cache = normalizeImported(data);
       return cache;
     } catch(e){
-      console.warn('ROUTY: load from API failed, falling back to local', e);
+      console.error('ROUTY: load from API failed', e);
+      // Do NOT fall back to demo data in API mode; surface the error.
+      throw e;
     }
   }
   try { cache = JSON.parse(localStorage.getItem(dataKey()) || null); } catch(e){ cache=null; }

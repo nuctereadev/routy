@@ -3,9 +3,9 @@ const CACHE = 'routy-v2';
 const CORE = [
   './',
   './index.html',
-  './style.css?v=26',
+  './style.css?v=27',
   './manifest.json',
-  './js/main.js?v=26'
+  './js/main.js?v=27'
 ];
 
 self.addEventListener('install', e=>{
