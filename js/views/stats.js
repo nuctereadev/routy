@@ -1,7 +1,7 @@
-import { t } from '../i18n.js?v=31';
-import { getData } from '../store.js?v=31';
-import { escapeHtml as eh, fmtDayLabel, fmtDate } from '../util.js?v=31';
-import { getLang } from '../i18n.js?v=31';
+import { t } from '../i18n.js?v=32';
+import { getData } from '../store.js?v=32';
+import { escapeHtml as eh, fmtDayLabel, fmtDate } from '../util.js?v=32';
+import { getLang } from '../i18n.js?v=32';
 
 export function render(mount){
   const d = getData();

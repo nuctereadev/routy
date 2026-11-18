@@ -1,23 +1,31 @@
-import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=31';
-import { getLang, setLang } from './i18n.js?v=31';
-import { t } from './i18n.js?v=31';
-import { isAuthenticated, currentUser, logout, verifySession } from './auth.js?v=31';
-import { getData, load } from './store.js?v=31';
-import { registerRoute, initRouter, navigate } from './router.js?v=31';
-import { toast } from './ui.js?v=31';
-import { USE_API } from './config.js?v=31';
+import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=32';
+import { getLang, setLang } from './i18n.js?v=32';
+import { t } from './i18n.js?v=32';
+import { isAuthenticated, currentUser, logout, verifySession } from './auth.js?v=32';
+import { getData, load } from './store.js?v=32';
+import { registerRoute, initRouter, navigate } from './router.js?v=32';
+import { toast } from './ui.js?v=32';
+import { USE_API } from './config.js?v=32';
+
+// Global error handler to surface JS errors (helps diagnose mobile issues)
+window.addEventListener('error', function(e){
+  console.error('Global error:', e.error || e.message);
+});
+window.addEventListener('unhandledrejection', function(e){
+  console.error('Unhandled rejection:', e.reason);
+});
 
 // Import views
-import * as AuthView from './views/auth.js?v=31';
-import * as Dashboard from './views/dashboard.js?v=31';
-import * as Goals from './views/goals.js?v=31';
-import * as Tasks from './views/tasks.js?v=31';
-import * as Planner from './views/planner.js?v=31';
-import * as Habits from './views/habits.js?v=31';
-import * as Journal from './views/journal.js?v=31';
-import * as Stats from './views/stats.js?v=31';
-import * as Settings from './views/settings.js?v=31';
-import * as Search from './views/search.js?v=31';
+import * as AuthView from './views/auth.js?v=32';
+import * as Dashboard from './views/dashboard.js?v=32';
+import * as Goals from './views/goals.js?v=32';
+import * as Tasks from './views/tasks.js?v=32';
+import * as Planner from './views/planner.js?v=32';
+import * as Habits from './views/habits.js?v=32';
+import * as Journal from './views/journal.js?v=32';
+import * as Stats from './views/stats.js?v=32';
+import * as Settings from './views/settings.js?v=32';
+import * as Search from './views/search.js?v=32';
 
 // ---------- One-time local cleanup ----------
 // Removes stale demo/localStorage data and old caches so the app always
@@ -124,7 +132,7 @@ async function afterAuth(){
     return;
   }
   try {
-    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=31');
+    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=32');
     await loadCategories(); await loadPlanner(); await loadSettings();
   } catch(e){ console.warn(e); }
   applyI18nStatic();
@@ -170,7 +178,7 @@ function bindTopControls(){
   if(moreBtn){
     moreBtn.addEventListener('click', e=>{
       e.preventDefault();
-      import('./ui.js?v=31').then(ui=>{
+      import('./ui.js?v=32').then(ui=>{
         import('/js/i18n.js?cb=' + Date.now()).then(i18n=>{
           const tt = i18n.t;
           const items = [
@@ -227,7 +235,7 @@ async function boot(){
 }
 
 // Quick add global
-window.quickAdd = (type)=>{ import('./views/quickadd.js?v=31').then(m=>m.open(type)); };
+window.quickAdd = (type)=>{ import('./views/quickadd.js?v=32').then(m=>m.open(type)); };
 
 (async () => { try { await boot(); } catch(e) {
   const box = document.createElement('div');

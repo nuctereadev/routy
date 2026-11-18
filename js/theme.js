@@ -1,4 +1,4 @@
-import { getLang, setLang } from './i18n.js?v=31';
+import { getLang, setLang } from './i18n.js?v=32';
 
 export function getTheme(){ return localStorage.getItem('routy_theme') || 'light'; }
 export function setTheme(t){ localStorage.setItem('routy_theme', t); applyTheme(); }
