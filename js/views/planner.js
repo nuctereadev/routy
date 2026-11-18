@@ -1,9 +1,10 @@
-import { t } from '../i18n.js?v=33';
-import { getData, addItem, updateItem } from '../store.js?v=33';
-import { openModal, toast } from '../ui.js?v=33';
-import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=33';
-import { getLang } from '../i18n.js?v=33';
-import { openTaskForm } from './tasks.js?v=33';
+import { t } from '../i18n.js?v=34';
+import { getData, addItem, updateItem } from '../store.js?v=34';
+import { openModal, toast } from '../ui.js?v=34';
+import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=34';
+import { attachDatePicker } from '../datepicker.js?v=34';
+import { getLang } from '../i18n.js?v=34';
+import { openTaskForm } from './tasks.js?v=34';
 
 let weekOffset = 0;
 
@@ -119,7 +120,7 @@ export function render(mount){
 }
 
 function savePlanner(d){
-  import('../store.js?v=33').then(async s=>{ s.getData().planner = d.planner; await s.savePlannerData(s.getData().planner); });
+  import('../store.js?v=34').then(async s=>{ s.getData().planner = d.planner; await s.savePlannerData(s.getData().planner); });
 }
 
 function textDialog(title, onSave){
@@ -146,6 +147,8 @@ function moveTaskDialog(task, onSaved){
       <div class="modal__actions"><button type="button" class="btn btn--ghost" data-close>${t('common.cancel')}</button><button type="submit" class="btn btn--primary">${t('common.save')}</button></div>
     </form>`, (ov, closeModal)=>{
     const form = ov.querySelector('#move-form');
+    const dueInp = form.querySelector('input[name="due"]');
+    if(dueInp) attachDatePicker(dueInp);
     form.onsubmit = async e=>{
       e.preventDefault();
       let due = new FormData(form).get('due');

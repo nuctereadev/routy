@@ -1,8 +1,9 @@
-import { t } from '../i18n.js?v=33';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=33';
-import { openModal, confirmDialog, toast } from '../ui.js?v=33';
-import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=33';
-import { getLang } from '../i18n.js?v=33';
+import { t } from '../i18n.js?v=34';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=34';
+import { openModal, confirmDialog, toast } from '../ui.js?v=34';
+import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=34';
+import { attachDatePicker } from '../datepicker.js?v=34';
+import { getLang } from '../i18n.js?v=34';
 
 export function render(mount){
   const d = getData();
@@ -136,13 +137,17 @@ export function render(mount){
       </form>`;
     const {overlay} = openModal(html, (ov, closeModal)=>{
       const form = ov.querySelector('#goal-form');
+      const startInp = form.querySelector('input[name="start"]');
+      const targetInp = form.querySelector('input[name="target"]');
+      if(startInp) attachDatePicker(startInp);
+      if(targetInp) attachDatePicker(targetInp);
       const catSel = form.querySelector('#goal-cat-sel');
       if(catSel) catSel.onchange = ()=>{ ov.querySelector('#new-cat-wrap').style.display = catSel.value==='__new__'?'':'none'; };
       form.onsubmit = async e=>{
         e.preventDefault();
         const fd = new FormData(form);
         let category = fd.get('category');
-        if(category==='__new__'){ category = fd.get('newcat'); if(category){ (await import('../store.js?v=33')).addCategory('goals', category); } }
+        if(category==='__new__'){ category = fd.get('newcat'); if(category){ (await import('../store.js?v=34')).addCategory('goals', category); } }
         let start = fd.get('start'); let target = fd.get('target');
         if(getLang()==='fa'){ start = shamsiToGregorian(start); target = shamsiToGregorian(target); }
         const payload = {

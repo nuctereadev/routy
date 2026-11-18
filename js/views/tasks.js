@@ -1,7 +1,8 @@
-import { t, getLang } from '../i18n.js?v=33';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=33';
-import { openModal, confirmDialog, toast } from '../ui.js?v=33';
-import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=33';
+import { t, getLang } from '../i18n.js?v=34';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=34';
+import { openModal, confirmDialog, toast } from '../ui.js?v=34';
+import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=34';
+import { attachDatePicker } from '../datepicker.js?v=34';
 
 /**
  * Full task editor. Can be opened from anywhere (dashboard quick add, planner,
@@ -54,6 +55,8 @@ export function openTaskForm(id, onSaved, defaults = {}){
     </form>`;
   openModal(html, (ov, closeModal)=>{
     const form = ov.querySelector('#task-form');
+    const dueInp = form.querySelector('input[name="due"]');
+    if(dueInp) attachDatePicker(dueInp);
     form.onsubmit = async e=>{
       e.preventDefault();
       const fd = new FormData(form);
