@@ -1,9 +1,9 @@
-import { t } from '../i18n.js?v=28';
-import { getData, addItem, updateItem } from '../store.js?v=28';
-import { openModal, toast } from '../ui.js?v=28';
-import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=28';
-import { getLang } from '../i18n.js?v=28';
-import { openTaskForm } from './tasks.js?v=28';
+import { t } from '../i18n.js?v=29';
+import { getData, addItem, updateItem } from '../store.js?v=29';
+import { openModal, toast } from '../ui.js?v=29';
+import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=29';
+import { getLang } from '../i18n.js?v=29';
+import { openTaskForm } from './tasks.js?v=29';
 
 let weekOffset = 0;
 
@@ -119,7 +119,7 @@ export function render(mount){
 }
 
 function savePlanner(d){
-  import('../store.js?v=28').then(async s=>{ s.getData().planner = d.planner; await s.savePlannerData(s.getData().planner); });
+  import('../store.js?v=29').then(async s=>{ s.getData().planner = d.planner; await s.savePlannerData(s.getData().planner); });
 }
 
 function textDialog(title, onSave){

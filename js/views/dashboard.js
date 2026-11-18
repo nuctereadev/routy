@@ -1,7 +1,7 @@
-import { t } from '../i18n.js?v=28';
-import { getData } from '../store.js?v=28';
-import { uid } from '../util.js?v=28';
-import { toast } from '../ui.js?v=28';
+import { t } from '../i18n.js?v=29';
+import { getData } from '../store.js?v=29';
+import { uid } from '../util.js?v=29';
+import { toast } from '../ui.js?v=29';
 
 export function render(mount){
   const d = getData();
@@ -83,7 +83,7 @@ export function render(mount){
         <span class="tag">${escape(task.category||'')}</span>`;
       li.querySelector('.check').onchange = async e=>{
         const today = new Date().toLocaleDateString('en-CA');
-        const s = await import('../store.js?v=28');
+        const s = await import('../store.js?v=29');
         if(task.repeat && task.repeat!=='none'){
           const comps = task.completions||[];
           if(e.target.checked){ if(!comps.includes(today)) comps.push(today); }

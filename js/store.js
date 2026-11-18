@@ -1,6 +1,6 @@
-import { uid, now, deepClone } from './util.js?v=28';
-import { currentUser } from './auth.js?v=28';
-import { api, USE_API } from './api.js?v=28';
+import { uid, now, deepClone } from './util.js?v=29';
+import { currentUser } from './auth.js?v=29';
+import { api, USE_API } from './api.js?v=29';
 
 const DATA_VERSION = 1;
 
@@ -89,7 +89,10 @@ export function save(){
   }
 }
 
-export function getData(){ if(!cache) { /* sync fallback: try local */ try { cache = JSON.parse(localStorage.getItem(dataKey())||'null'); }catch(e){} if(!cache) cache = defaultData(); } return cache; }
+export function getData(){ if(!cache) {
+  if(USE_API){ cache = { version: DATA_VERSION, goals:[], tasks:[], habits:[], notes:[], categories:{goals:[],tasks:[],notes:[]}, planner:{weekPriorities:[],weekGoals:[]}, settings:{notifications:false} }; }
+  else { try { cache = JSON.parse(localStorage.getItem(dataKey())||'null'); }catch(e){} if(!cache) cache = defaultData(); }
+} return cache; }
 export function resetCache(){ cache=null; }
 
 export function resetData(){ cache = defaultData(); save(); }
