@@ -1,4 +1,4 @@
-import { API_BASE, USE_API } from './config.js?v=32';
+import { API_BASE, USE_API } from './config.js?v=33';
 
 const TOKEN_KEY = 'routy_token';
 

@@ -1,9 +1,9 @@
-import { t, getLang, setLang } from '../i18n.js?v=32';
-import { getTheme, setTheme } from '../theme.js?v=32';
-import { getData, resetData, exportData, importData } from '../store.js?v=32';
-import { currentUser, updateProfile, logout } from '../auth.js?v=32';
-import { openModal, toast, confirmDialog } from '../ui.js?v=32';
-import { downloadJSON, escapeHtml as eh } from '../util.js?v=32';
+import { t, getLang, setLang } from '../i18n.js?v=33';
+import { getTheme, setTheme } from '../theme.js?v=33';
+import { getData, resetData, exportData, importData } from '../store.js?v=33';
+import { currentUser, updateProfile, logout } from '../auth.js?v=33';
+import { openModal, toast, confirmDialog } from '../ui.js?v=33';
+import { downloadJSON, escapeHtml as eh } from '../util.js?v=33';
 
 export function render(mount){
   const u = currentUser();
@@ -62,10 +62,10 @@ export function render(mount){
     // also update html select in topbar
     const ls = document.getElementById('lang-select'); if(ls) ls.value = b.dataset.lang;
     // trigger main apply
-    import('../main.js?v=32').then(()=>{});
+    import('../main.js?v=33').then(()=>{});
     // apply
-    import('../theme.js?v=32').then(m=>{ m.applyLang(); });
-    import('../i18n.js?v=32').then(m=>{ m.applyLangToHtml? (m.applyLangToHtml()):null; });
+    import('../theme.js?v=33').then(m=>{ m.applyLang(); });
+    import('../i18n.js?v=33').then(m=>{ m.applyLangToHtml? (m.applyLangToHtml()):null; });
     location.reload();
   });
   mount.querySelectorAll('[data-theme]').forEach(b=> b.onclick = ()=>{
@@ -75,7 +75,7 @@ export function render(mount){
   mount.querySelector('#enable-notif').onclick = async ()=>{
     if('Notification' in window){
       const perm = await Notification.requestPermission();
-      if(perm==='granted'){ toast('Notifications enabled'); import('../store.js?v=32').then(async s=>{ s.getData().settings.notifications=true; await s.saveSettingsData(s.getData().settings); }); }
+      if(perm==='granted'){ toast('Notifications enabled'); import('../store.js?v=33').then(async s=>{ s.getData().settings.notifications=true; await s.saveSettingsData(s.getData().settings); }); }
       else toast('Permission denied','error');
     } else toast('Not supported','error');
   };

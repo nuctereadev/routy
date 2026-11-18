@@ -1,7 +1,7 @@
-import { t } from '../i18n.js?v=32';
-import { getData } from '../store.js?v=32';
-import { escapeHtml as eh } from '../util.js?v=32';
-import { navigate } from '../router.js?v=32';
+import { t } from '../i18n.js?v=33';
+import { getData } from '../store.js?v=33';
+import { escapeHtml as eh } from '../util.js?v=33';
+import { navigate } from '../router.js?v=33';
 
 export function render(mount){
   const d = getData();
