@@ -1,6 +1,6 @@
-import { uid, now, deepClone } from './util.js?v=29';
-import { currentUser } from './auth.js?v=29';
-import { api, USE_API } from './api.js?v=29';
+import { uid, now, deepClone } from './util.js?v=30';
+import { currentUser } from './auth.js?v=30';
+import { api, USE_API } from './api.js?v=30';
 
 const DATA_VERSION = 1;
 
@@ -10,28 +10,12 @@ function dataKey(){
 }
 
 const defaultData = () => {
-  const today = new Date().toLocaleDateString('en-CA');
   return {
   version: DATA_VERSION,
-  goals: [
-    { id: 'g1', title: 'English C1', desc: '', category: 'Learning', start: '', target: '2025-11-30', measure: '', progress: 78, status: 'active', milestones: [], createdAt: now(), updatedAt: now() },
-    { id: 'g2', title: 'Russian B2', desc: '', category: 'Learning', start: '', target: '2025-12-15', measure: '', progress: 62, status: 'active', milestones: [], createdAt: now(), updatedAt: now() },
-    { id: 'g3', title: 'YouTube Monetization', desc: '', category: 'Work', start: '', target: '2026-02-28', measure: '', progress: 45, status: 'active', milestones: [], createdAt: now(), updatedAt: now() }
-  ],
-  tasks: [
-    { id: 't1', title: 'English - 1 hour practice', desc: 'Listening, reading, vocabulary', priority: 'high', due: today, category: 'Study', status: 'todo', goalId: null, notes: '', repeat: 'none', repeatDays: [], completions: [], createdAt: now(), updatedAt: now(), completedAt: null },
-    { id: 't2', title: 'Russian - 1 hour practice', desc: 'Vocabulary and grammar', priority: 'high', due: today, category: 'Study', status: 'todo', goalId: null, notes: '', repeat: 'none', repeatDays: [], completions: [], createdAt: now(), updatedAt: now(), completedAt: null },
-    { id: 't3', title: '30 min Listening', desc: '', priority: 'med', due: today, category: 'Study', status: 'todo', goalId: null, notes: '', repeat: 'none', repeatDays: [], completions: [], createdAt: now(), updatedAt: now(), completedAt: null },
-    { id: 't4', title: 'Edit YouTube Video', desc: '', priority: 'med', due: today, category: 'Work', status: 'todo', goalId: null, notes: '', repeat: 'none', repeatDays: [], completions: [], createdAt: now(), updatedAt: now(), completedAt: null },
-    { id: 't5', title: 'Study English Grammar', desc: '', priority: 'med', due: today, category: 'Study', status: 'done', goalId: null, notes: '', repeat: 'none', repeatDays: [], completions: [], createdAt: now(), updatedAt: now(), completedAt: new Date().toISOString() }
-  ],
-  habits: [
-    { id: 'h1', name: 'English practice (1h)', freq: 'daily', completedDates: [], createdAt: now(), updatedAt: now() },
-    { id: 'h2', name: 'Russian practice (1h)', freq: 'daily', completedDates: [], createdAt: now(), updatedAt: now() }
-  ],
-  notes: [
-    { id: 'n1', title: "Today's Note", content: 'Today is a great day to learn and grow...', category: 'Journal', createdAt: now(), updatedAt: now() }
-  ],
+  goals: [],
+  tasks: [],
+  habits: [],
+  notes: [],
   categories: { goals: ['Personal','Learning','Work','Health'], tasks: ['Work','Study','Personal','Health'], notes: ['Journal','Ideas','Work'] },
   planner: { weekPriorities: [], weekGoals: [] },
   settings: { notifications: false }
