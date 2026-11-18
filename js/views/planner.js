@@ -1,9 +1,9 @@
-import { t } from '../i18n.js?v=25';
-import { getData, addItem, updateItem } from '../store.js?v=25';
-import { openModal, toast } from '../ui.js?v=25';
-import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=25';
-import { getLang } from '../i18n.js?v=25';
-import { openTaskForm } from './tasks.js?v=25';
+import { t } from '../i18n.js?v=26';
+import { getData, addItem, updateItem } from '../store.js?v=26';
+import { openModal, toast } from '../ui.js?v=26';
+import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=26';
+import { getLang } from '../i18n.js?v=26';
+import { openTaskForm } from './tasks.js?v=26';
 
 let weekOffset = 0;
 
@@ -119,7 +119,7 @@ export function render(mount){
 }
 
 function savePlanner(d){
-  import('../store.js?v=25').then(s=>{ s.getData().planner = d.planner; s.save(); });
+  import('../store.js?v=26').then(async s=>{ s.getData().planner = d.planner; await s.savePlannerData(s.getData().planner); });
 }
 
 function textDialog(title, onSave){
@@ -146,12 +146,12 @@ function moveTaskDialog(task, onSaved){
       <div class="modal__actions"><button type="button" class="btn btn--ghost" data-close>${t('common.cancel')}</button><button type="submit" class="btn btn--primary">${t('common.save')}</button></div>
     </form>`, (ov, closeModal)=>{
     const form = ov.querySelector('#move-form');
-    form.onsubmit = e=>{
+    form.onsubmit = async e=>{
       e.preventDefault();
       let due = new FormData(form).get('due');
       if(getLang()==='fa' && due) due = shamsiToGregorian(due);
       if(!due) return;
-      updateItem('tasks', task.id, { due });
+      await updateItem('tasks', task.id, { due });
       toast(t('common.success'));
       closeModal(); onSaved();
     };

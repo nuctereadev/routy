@@ -1,6 +1,6 @@
-import { t } from '../i18n.js?v=25';
-import { login, register } from '../auth.js?v=25';
-import { toast } from '../ui.js?v=25';
+import { t } from '../i18n.js?v=26';
+import { login, register } from '../auth.js?v=26';
+import { toast } from '../ui.js?v=26';
 
 export function render(mount, {onAuth}){
   let mode = 'login';
@@ -61,32 +61,35 @@ export function render(mount, {onAuth}){
       };
     });
     const form = mount.querySelector('#auth-form');
-    form.onsubmit = e=>{
+    form.onsubmit = async e=>{
       e.preventDefault();
       const fd = new FormData(form);
       const errEl = mount.querySelector('#auth-error');
       errEl.textContent='';
+      const submitBtn = mount.querySelector('#auth-submit');
+      if(submitBtn) submitBtn.disabled = true;
       if(mode==='login'){
         const email = fd.get('email'); const password = fd.get('password');
-        if(!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){ errEl.textContent=t('auth.errEmail'); return; }
-        if(!password || password.length<6){ errEl.textContent=t('auth.errPass'); return; }
+        if(!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){ errEl.textContent=t('auth.errEmail'); if(submitBtn) submitBtn.disabled=false; return; }
+        if(!password || password.length<6){ errEl.textContent=t('auth.errPass'); if(submitBtn) submitBtn.disabled=false; return; }
         try {
-          login({email, password});
+          await login({email, password});
           toast(t('auth.successLogin'));
           onAuth && onAuth();
-        } catch(e){ errEl.textContent=t('auth.errCreds'); }
+        } catch(e){ errEl.textContent = (e && e.message) ? e.message : t('auth.errCreds'); }
       } else {
         const name = fd.get('name'); const email = fd.get('email'); const password = fd.get('password'); const confirm = fd.get('confirm');
-        if(!name){ errEl.textContent=t('auth.errName'); return; }
-        if(!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){ errEl.textContent=t('auth.errEmail'); return; }
-        if(!password || password.length<6){ errEl.textContent=t('auth.errPass'); return; }
-        if(password!==confirm){ errEl.textContent=t('auth.errMatch'); return; }
+        if(!name){ errEl.textContent=t('auth.errName'); if(submitBtn) submitBtn.disabled=false; return; }
+        if(!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){ errEl.textContent=t('auth.errEmail'); if(submitBtn) submitBtn.disabled=false; return; }
+        if(!password || password.length<6){ errEl.textContent=t('auth.errPass'); if(submitBtn) submitBtn.disabled=false; return; }
+        if(password!==confirm){ errEl.textContent=t('auth.errMatch'); if(submitBtn) submitBtn.disabled=false; return; }
         try {
-          register({name,email,password});
+          await register({name,email,password});
           toast(t('auth.successReg'));
           onAuth && onAuth();
-        } catch(e){ errEl.textContent=t('auth.errCreds'); }
+        } catch(e){ errEl.textContent = (e && e.message) ? e.message : t('auth.errCreds'); }
       }
+      if(submitBtn) submitBtn.disabled = false;
     };
   }
   draw();

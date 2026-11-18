@@ -1,8 +1,8 @@
-import { t } from '../i18n.js?v=25';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=25';
-import { openModal, confirmDialog, toast } from '../ui.js?v=25';
-import { escapeHtml as eh, fmtDate } from '../util.js?v=25';
-import { getLang } from '../i18n.js?v=25';
+import { t } from '../i18n.js?v=26';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=26';
+import { openModal, confirmDialog, toast } from '../ui.js?v=26';
+import { escapeHtml as eh, fmtDate } from '../util.js?v=26';
+import { getLang } from '../i18n.js?v=26';
 
 export function render(mount){
   const d = getData();
@@ -47,7 +47,7 @@ export function render(mount){
           <button class="icon-btn" data-del="${n.id}"><svg class="icon"><use href="#i-trash"/></svg></button>
         </div>`;
       row.querySelector('[data-edit]').onclick = ()=> openNoteForm(n.id);
-      row.querySelector('[data-del]').onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ deleteItem('notes', n.id); toast(t('common.success')); render(mount); } };
+      row.querySelector('[data-del]').onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ await deleteItem('notes', n.id); toast(t('common.success')); render(mount); } };
       el.appendChild(row);
     });
   }
@@ -74,12 +74,12 @@ export function render(mount){
       </form>`;
     openModal(html, (ov, closeModal)=>{
       const form = ov.querySelector('#note-form');
-      form.onsubmit = e=>{
+      form.onsubmit = async e=>{
         e.preventDefault();
         const fd = new FormData(form);
         const payload = { title: fd.get('title'), content: fd.get('content'), category: fd.get('category') };
         if(!payload.title){ toast(t('common.error'),'error'); return; }
-        if(id){ updateItem('notes', id, payload); } else { addItem('notes', payload); }
+        if(id){ await updateItem('notes', id, payload); } else { await addItem('notes', payload); }
         toast(t('common.success'));
         closeModal();
         render(mount);

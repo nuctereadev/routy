@@ -1,7 +1,7 @@
-import { t } from '../i18n.js?v=25';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=25';
-import { openModal, confirmDialog, toast } from '../ui.js?v=25';
-import { escapeHtml as eh } from '../util.js?v=25';
+import { t } from '../i18n.js?v=26';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=26';
+import { openModal, confirmDialog, toast } from '../ui.js?v=26';
+import { escapeHtml as eh } from '../util.js?v=26';
 
 export function render(mount){
   const d = getData();
@@ -49,14 +49,14 @@ export function render(mount){
       const dot=document.createElement('span'); dot.className='habit-dot'+(dates.includes(ds)?' is-done':'');
       hw.appendChild(dot);
     }
-    card.querySelector('[data-toggle]').onclick = ()=>{
+    card.querySelector('[data-toggle]').onclick = async ()=>{
       const idx = dates.indexOf(today);
       if(idx>=0) dates.splice(idx,1); else dates.push(today);
-      updateItem('habits', h.id, { completedDates: dates });
+      await updateItem('habits', h.id, { completedDates: dates });
       render(mount);
     };
     card.querySelector('[data-edit]').onclick = ()=> openForm(h.id);
-    card.querySelector('[data-del]').onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ deleteItem('habits', h.id); toast(t('common.success')); render(mount); } };
+    card.querySelector('[data-del]').onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ await deleteItem('habits', h.id); toast(t('common.success')); render(mount); } };
   });
 
   mount.querySelector('#btn-new-habit').onclick = ()=> openForm();
@@ -80,12 +80,12 @@ export function render(mount){
       </form>`;
     openModal(html, (ov, closeModal)=>{
       const form = ov.querySelector('#habit-form');
-      form.onsubmit = e=>{
+      form.onsubmit = async e=>{
         e.preventDefault();
         const fd = new FormData(form);
         const payload = { name: fd.get('name'), freq: fd.get('freq'), completedDates: h?.completedDates||[] };
         if(!payload.name){ toast(t('common.error'),'error'); return; }
-        if(id){ updateItem('habits', id, payload); } else { addItem('habits', payload); }
+        if(id){ await updateItem('habits', id, payload); } else { await addItem('habits', payload); }
         toast(t('common.success'));
         closeModal();
         render(mount);

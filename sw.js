@@ -1,11 +1,11 @@
 /* ROUTY service worker — network-first for app shell, cache-first fallback for offline */
-const CACHE = 'routy-v1';
+const CACHE = 'routy-v2';
 const CORE = [
   './',
   './index.html',
-  './style.css?v=25',
+  './style.css?v=26',
   './manifest.json',
-  './js/main.js?v=25'
+  './js/main.js?v=26'
 ];
 
 self.addEventListener('install', e=>{

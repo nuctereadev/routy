@@ -1,7 +1,7 @@
-import { t, getLang } from '../i18n.js?v=25';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=25';
-import { openModal, confirmDialog, toast } from '../ui.js?v=25';
-import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=25';
+import { t, getLang } from '../i18n.js?v=26';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=26';
+import { openModal, confirmDialog, toast } from '../ui.js?v=26';
+import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=26';
 
 /**
  * Full task editor. Can be opened from anywhere (dashboard quick add, planner,
@@ -54,7 +54,7 @@ export function openTaskForm(id, onSaved, defaults = {}){
     </form>`;
   openModal(html, (ov, closeModal)=>{
     const form = ov.querySelector('#task-form');
-    form.onsubmit = e=>{
+    form.onsubmit = async e=>{
       e.preventDefault();
       const fd = new FormData(form);
       let due = fd.get('due');
@@ -73,7 +73,7 @@ export function openTaskForm(id, onSaved, defaults = {}){
         completions: tsk?.completions||[]
       };
       if(!payload.title){ toast(t('common.error'),'error'); return; }
-      if(id){ updateItem('tasks', id, payload); } else { addItem('tasks', payload); }
+      if(id){ await updateItem('tasks', id, payload); } else { await addItem('tasks', payload); }
       toast(t('common.success'));
       closeModal();
       if(onSaved) onSaved();
@@ -156,20 +156,20 @@ export function render(mount){
           <button class="icon-btn" data-edit="${tsk.id}" title="${t('common.edit')}"><svg class="icon"><use href="#i-pencil"/></svg></button>
           <button class="icon-btn" data-del="${tsk.id}" title="${t('common.delete')}"><svg class="icon"><use href="#i-trash"/></svg></button>
         </div>`;
-      row.querySelector('.check').onchange = e=>{
+      row.querySelector('.check').onchange = async e=>{
         const today = new Date().toLocaleDateString('en-CA');
         if(tsk.repeat && tsk.repeat!=='none'){
           const comps = tsk.completions||[];
           if(e.target.checked){ if(!comps.includes(today)) comps.push(today); }
           else { const idx = comps.indexOf(today); if(idx>=0) comps.splice(idx,1); }
-          updateItem('tasks', tsk.id, { completions: comps });
+          await updateItem('tasks', tsk.id, { completions: comps });
         } else {
-          updateItem('tasks', tsk.id, { status: e.target.checked?'done':'todo', completedAt: e.target.checked?new Date().toISOString():null });
+          await updateItem('tasks', tsk.id, { status: e.target.checked?'done':'todo', completedAt: e.target.checked?new Date().toISOString():null });
         }
         render(mount);
       };
       row.querySelector('[data-edit]').onclick = ()=> openTaskForm(tsk.id, ()=> render(mount));
-      row.querySelector('[data-del]').onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ deleteItem('tasks', tsk.id); toast(t('common.success')); render(mount); } };
+      row.querySelector('[data-del]').onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ await deleteItem('tasks', tsk.id); toast(t('common.success')); render(mount); } };
       el.appendChild(row);
     });
   }

@@ -1,7 +1,7 @@
-import { t } from '../i18n.js?v=25';
-import { getData } from '../store.js?v=25';
-import { uid } from '../util.js?v=25';
-import { toast } from '../ui.js?v=25';
+import { t } from '../i18n.js?v=26';
+import { getData } from '../store.js?v=26';
+import { uid } from '../util.js?v=26';
+import { toast } from '../ui.js?v=26';
 
 export function render(mount){
   const d = getData();
@@ -81,19 +81,18 @@ export function render(mount){
           <span class="task__title">${escape(task.title)}</span>
         </label>
         <span class="tag">${escape(task.category||'')}</span>`;
-      li.querySelector('.check').onchange = e=>{
+      li.querySelector('.check').onchange = async e=>{
         const today = new Date().toLocaleDateString('en-CA');
-        import('../store.js?v=25').then(s=>{
-          if(task.repeat && task.repeat!=='none'){
-            const comps = task.completions||[];
-            if(e.target.checked){ if(!comps.includes(today)) comps.push(today); }
-            else { const idx = comps.indexOf(today); if(idx>=0) comps.splice(idx,1); }
-            s.updateItem('tasks', task.id, { completions: comps });
-          } else {
-            s.updateItem('tasks', task.id, { status: e.target.checked?'done':'todo', completedAt: e.target.checked?new Date().toISOString():null });
-          }
-          render(mount);
-        });
+        const s = await import('../store.js?v=26');
+        if(task.repeat && task.repeat!=='none'){
+          const comps = task.completions||[];
+          if(e.target.checked){ if(!comps.includes(today)) comps.push(today); }
+          else { const idx = comps.indexOf(today); if(idx>=0) comps.splice(idx,1); }
+          await s.updateItem('tasks', task.id, { completions: comps });
+        } else {
+          await s.updateItem('tasks', task.id, { status: e.target.checked?'done':'todo', completedAt: e.target.checked?new Date().toISOString():null });
+        }
+        render(mount);
       };
       tasksEl.appendChild(li);
     });

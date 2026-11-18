@@ -1,12 +1,12 @@
-import { t } from '../i18n.js?v=25';
-import { getData, addItem } from '../store.js?v=25';
-import { openModal, toast } from '../ui.js?v=25';
-import { escapeHtml as eh } from '../util.js?v=25';
-import { openTaskForm } from './tasks.js?v=25';
+import { t } from '../i18n.js?v=26';
+import { getData, addItem } from '../store.js?v=26';
+import { openModal, toast } from '../ui.js?v=26';
+import { escapeHtml as eh } from '../util.js?v=26';
+import { openTaskForm } from './tasks.js?v=26';
 
 function refreshView(){
   const name = (window.location.hash||'#dashboard').replace('#','')||'dashboard';
-  import('../router.js?v=25').then(r=> r.navigate(name));
+  import('../router.js?v=26').then(r=> r.navigate(name));
 }
 
 export function open(type='task'){
@@ -36,11 +36,11 @@ export function open(type='task'){
   }
   openModal(html, (ov, closeModal)=>{
     const form = ov.querySelector('#qa-form');
-    form.onsubmit = e=>{
+    form.onsubmit = async e=>{
       e.preventDefault();
       const fd = new FormData(form);
-      if(type==='goal') addItem('goals', { title: fd.get('title'), category: fd.get('category'), status:'active', progress:0 });
-      else addItem('notes', { title: fd.get('title'), content: fd.get('content'), category: (d.categories.notes||[])[0] });
+      if(type==='goal') await addItem('goals', { title: fd.get('title'), category: fd.get('category'), status:'active', progress:0 });
+      else await addItem('notes', { title: fd.get('title'), content: fd.get('content'), category: (d.categories.notes||[])[0] });
       toast(t('common.success'));
       closeModal();
       refreshView();

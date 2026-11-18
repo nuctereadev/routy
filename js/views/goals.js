@@ -1,8 +1,8 @@
-import { t } from '../i18n.js?v=25';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=25';
-import { openModal, confirmDialog, toast } from '../ui.js?v=25';
-import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=25';
-import { getLang } from '../i18n.js?v=25';
+import { t } from '../i18n.js?v=26';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=26';
+import { openModal, confirmDialog, toast } from '../ui.js?v=26';
+import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=26';
+import { getLang } from '../i18n.js?v=26';
 
 export function render(mount){
   const d = getData();
@@ -97,7 +97,7 @@ export function render(mount){
       el.appendChild(row);
     });
     el.querySelectorAll('[data-edit]').forEach(b=> b.onclick = ()=> openGoalForm(b.dataset.edit));
-    el.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ deleteItem('goals', b.dataset.del); toast(t('common.success')); render(mount); } });
+    el.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ await deleteItem('goals', b.dataset.del); toast(t('common.success')); render(mount); } });
   }
 
   mount.querySelector('#btn-new-goal').onclick = ()=> openGoalForm();
@@ -138,11 +138,11 @@ export function render(mount){
       const form = ov.querySelector('#goal-form');
       const catSel = form.querySelector('#goal-cat-sel');
       if(catSel) catSel.onchange = ()=>{ ov.querySelector('#new-cat-wrap').style.display = catSel.value==='__new__'?'':'none'; };
-      form.onsubmit = e=>{
+      form.onsubmit = async e=>{
         e.preventDefault();
         const fd = new FormData(form);
         let category = fd.get('category');
-        if(category==='__new__'){ category = fd.get('newcat'); if(category){ d.categories.goals.push(category); } }
+        if(category==='__new__'){ category = fd.get('newcat'); if(category){ (await import('../store.js?v=26')).addCategory('goals', category); } }
         let start = fd.get('start'); let target = fd.get('target');
         if(getLang()==='fa'){ start = shamsiToGregorian(start); target = shamsiToGregorian(target); }
         const payload = {
@@ -156,7 +156,7 @@ export function render(mount){
           status: fd.get('status')
         };
         if(!payload.title){ toast(t('common.error'),'error'); return; }
-        if(id){ updateItem('goals', id, payload); } else { addItem('goals', payload); }
+        if(id){ await updateItem('goals', id, payload); } else { await addItem('goals', payload); }
         toast(t('common.success'));
         closeModal();
         render(mount);

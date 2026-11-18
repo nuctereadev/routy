@@ -1,9 +1,9 @@
-import { t, getLang, setLang } from '../i18n.js?v=25';
-import { getTheme, setTheme } from '../theme.js?v=25';
-import { getData, resetData, exportData, importData } from '../store.js?v=25';
-import { currentUser, updateProfile, logout } from '../auth.js?v=25';
-import { openModal, toast, confirmDialog } from '../ui.js?v=25';
-import { downloadJSON, escapeHtml as eh } from '../util.js?v=25';
+import { t, getLang, setLang } from '../i18n.js?v=26';
+import { getTheme, setTheme } from '../theme.js?v=26';
+import { getData, resetData, exportData, importData } from '../store.js?v=26';
+import { currentUser, updateProfile, logout } from '../auth.js?v=26';
+import { openModal, toast, confirmDialog } from '../ui.js?v=26';
+import { downloadJSON, escapeHtml as eh } from '../util.js?v=26';
 
 export function render(mount){
   const u = currentUser();
@@ -51,10 +51,10 @@ export function render(mount){
       </section>
     </div>`;
 
-  mount.querySelector('#profile-form').onsubmit = e=>{
+  mount.querySelector('#profile-form').onsubmit = async e=>{
     e.preventDefault();
     const fd = new FormData(e.target);
-    updateProfile({ name: fd.get('name'), email: fd.get('email') });
+    await updateProfile({ name: fd.get('name'), email: fd.get('email') });
     toast(t('common.success'));
   };
   mount.querySelectorAll('[data-lang]').forEach(b=> b.onclick = ()=>{
@@ -62,10 +62,10 @@ export function render(mount){
     // also update html select in topbar
     const ls = document.getElementById('lang-select'); if(ls) ls.value = b.dataset.lang;
     // trigger main apply
-    import('../main.js?v=25').then(()=>{});
+    import('../main.js?v=26').then(()=>{});
     // apply
-    import('../theme.js?v=25').then(m=>{ m.applyLang(); });
-    import('../i18n.js?v=25').then(m=>{ m.applyLangToHtml? (m.applyLangToHtml()):null; });
+    import('../theme.js?v=26').then(m=>{ m.applyLang(); });
+    import('../i18n.js?v=26').then(m=>{ m.applyLangToHtml? (m.applyLangToHtml()):null; });
     location.reload();
   });
   mount.querySelectorAll('[data-theme]').forEach(b=> b.onclick = ()=>{
@@ -75,7 +75,7 @@ export function render(mount){
   mount.querySelector('#enable-notif').onclick = async ()=>{
     if('Notification' in window){
       const perm = await Notification.requestPermission();
-      if(perm==='granted'){ toast('Notifications enabled'); import('../store.js?v=25').then(s=>{ s.getData().settings.notifications=true; s.save(); }); }
+      if(perm==='granted'){ toast('Notifications enabled'); import('../store.js?v=26').then(async s=>{ s.getData().settings.notifications=true; await s.saveSettingsData(s.getData().settings); }); }
       else toast('Permission denied','error');
     } else toast('Not supported','error');
   };
@@ -89,7 +89,7 @@ export function render(mount){
     try {
       const obj = JSON.parse(text);
       if(await confirmDialog(t('common.deleteConfirm'))){
-        importData(obj);
+        await importData(obj);
         toast(t('common.success'));
         location.reload();
       }
