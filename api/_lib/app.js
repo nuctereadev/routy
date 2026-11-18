@@ -127,7 +127,6 @@ app.put('/api/auth/profile', authMiddleware, async (req, res) => {
 });
 
 async function seedUser(userId) {
-  const today = new Date().toISOString().slice(0, 10);
   const cats = [
     ['goals','Personal'],['goals','Learning'],['goals','Work'],['goals','Health'],
     ['tasks','Work'],['tasks','Study'],['tasks','Personal'],['tasks','Health'],
@@ -138,27 +137,8 @@ async function seedUser(userId) {
   }
   await q('INSERT INTO planner (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [userId]);
   await q('INSERT INTO settings (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [userId]);
-  const goals = [
-    ['English C1','Learning','2025-11-30',78],
-    ['Russian B2','Learning','2025-12-15',62],
-    ['YouTube Monetization','Work','2026-02-28',45]
-  ];
-  for (const [title, cat, target, prog] of goals) {
-    await q('INSERT INTO goals (user_id,title,category,target,progress) VALUES ($1,$2,$3,$4,$5)', [userId, title, cat, target, prog]);
-  }
-  const tasks = [
-    ['English - 1 hour practice','Listening, reading, vocabulary','high','Study',today],
-    ['Russian - 1 hour practice','Vocabulary and grammar','high','Study',today],
-    ['30 min Listening','','med','Study',today],
-    ['Edit YouTube Video','','med','Work',today]
-  ];
-  for (const [title, desc, prio, cat, due] of tasks) {
-    await q('INSERT INTO tasks (user_id,title,description,priority,category,due) VALUES ($1,$2,$3,$4,$5,$6)', [userId, title, desc, prio, cat, due]);
-  }
-  await q("INSERT INTO tasks (user_id,title,priority,category,status,completed_at) VALUES ($1,'Study English Grammar','med','Study','done',now())", [userId]);
-  await q("INSERT INTO habits (user_id,name,freq) VALUES ($1,'English practice (1h)','daily')", [userId]);
-  await q("INSERT INTO habits (user_id,name,freq) VALUES ($1,'Russian practice (1h)','daily')", [userId]);
-  await q("INSERT INTO notes (user_id,title,content,category) VALUES ($1,'Today''s Note','Today is a great day to learn and grow...','Journal')", [userId]);
+  // No dummy goals/tasks/habits/notes seeded: new users start with a clean slate
+  // so it is obvious that data is persisted in the database, not localStorage.
 }
 
 // ---------- mappers ----------
