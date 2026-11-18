@@ -1,6 +1,6 @@
-import { uid, now, deepClone } from './util.js?v=30';
-import { currentUser } from './auth.js?v=30';
-import { api, USE_API } from './api.js?v=30';
+import { uid, now, deepClone } from './util.js?v=31';
+import { currentUser } from './auth.js?v=31';
+import { api, USE_API } from './api.js?v=31';
 
 const DATA_VERSION = 1;
 

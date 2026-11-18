@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=30';
+import { t } from './i18n.js?v=31';
 
 let toastContainer = null;
 function ensureToast(){
