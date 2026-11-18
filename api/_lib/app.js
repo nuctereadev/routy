@@ -8,9 +8,11 @@ const app = express();
 
 const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || 'https://routy.dequa.ir,http://localhost:8080,http://localhost:3000')
   .split(',').map(s => s.trim()).filter(Boolean);
+const ALLOW_ALL = ALLOWED_ORIGINS.includes('*');
 
 app.use(cors({
   origin: (origin, cb) => {
+    if (ALLOW_ALL) return cb(null, true);
     if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
     return cb(new Error('CORS blocked: ' + origin));
   },
@@ -151,7 +153,7 @@ async function seedUser(userId) {
     ['Edit YouTube Video','','med','Work',today]
   ];
   for (const [title, desc, prio, cat, due] of tasks) {
-    await q('INSERT INTO tasks (user_id,title,desc,priority,category,due) VALUES ($1,$2,$3,$4,$5,$6)', [userId, title, desc, prio, cat, due]);
+    await q('INSERT INTO tasks (user_id,title,description,priority,category,due) VALUES ($1,$2,$3,$4,$5,$6)', [userId, title, desc, prio, cat, due]);
   }
   await q("INSERT INTO tasks (user_id,title,priority,category,status,completed_at) VALUES ($1,'Study English Grammar','med','Study','done',now())", [userId]);
   await q("INSERT INTO habits (user_id,name,freq) VALUES ($1,'English practice (1h)','daily')", [userId]);
@@ -160,8 +162,8 @@ async function seedUser(userId) {
 }
 
 // ---------- mappers ----------
-function mapGoal(r) { return { id:r.id, title:r.title, desc:r.desc, category:r.category, start:r.start, target:r.target, measure:r.measure, progress:r.progress, status:r.status, milestones:r.milestones, createdAt:r.created_at, updatedAt:r.updated_at }; }
-function mapTask(r) { return { id:r.id, title:r.title, desc:r.desc, priority:r.priority, status:r.status, due:r.due, category:r.category, goalId:r.goal_id, notes:r.notes, repeat:r.repeat, repeatDays:r.repeat_days, completions:r.completions, completedAt:r.completed_at, createdAt:r.created_at, updatedAt:r.updated_at }; }
+function mapGoal(r) { return { id:r.id, title:r.title, desc:r.description, category:r.category, start:r.start, target:r.target, measure:r.measure, progress:r.progress, status:r.status, milestones:r.milestones, createdAt:r.created_at, updatedAt:r.updated_at }; }
+function mapTask(r) { return { id:r.id, title:r.title, desc:r.description, priority:r.priority, status:r.status, due:r.due, category:r.category, goalId:r.goal_id, notes:r.notes, repeat:r.repeat, repeatDays:r.repeat_days, completions:r.completions, completedAt:r.completed_at, createdAt:r.created_at, updatedAt:r.updated_at }; }
 function mapHabit(r) { return { id:r.id, name:r.name, freq:r.freq, completedDates:r.completed_dates, createdAt:r.created_at, updatedAt:r.updated_at }; }
 function mapNote(r) { return { id:r.id, title:r.title, content:r.content, category:r.category, createdAt:r.created_at, updatedAt:r.updated_at }; }
 
@@ -173,16 +175,19 @@ app.get('/api/goals', authMiddleware, async (req, res) => {
 app.post('/api/goals', authMiddleware, async (req, res) => {
   const b = req.body || {};
   if (!b.title || String(b.title).trim().length === 0) return fail(res, 400, 'title required');
-  const r = await q('INSERT INTO goals (user_id,title,desc,category,start,target,measure,progress,status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *',
+  const r = await q('INSERT INTO goals (user_id,title,description,category,start,target,measure,progress,status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *',
     [req.userId, String(b.title).trim(), b.desc||'', b.category||'', b.start||null, b.target||null, b.measure||'', Number(b.progress)||0, b.status||'active']);
   ok(res, { goal: mapGoal(r.rows[0]) });
 });
 app.put('/api/goals/:id', authMiddleware, async (req, res) => {
   const b = req.body || {};
-  const allowed = ['title','desc','category','start','target','measure','progress','status'];
-  const colMap = { title:'title', desc:'desc', category:'category', start:'start', target:'target', measure:'measure', progress:'progress', status:'status' };
+  const allowed = ['title','description','category','start','target','measure','progress','status'];
   const body = {};
-  for (const k of allowed) if (Object.prototype.hasOwnProperty.call(b, k)) body[colMap[k]] = b[k];
+  for (const k of ['title','desc','category','start','target','measure','progress','status']) {
+    if (Object.prototype.hasOwnProperty.call(b, k)) {
+      body[k === 'desc' ? 'description' : k] = b[k];
+    }
+  }
   // validate status
   if (body.status && !['active','completed','paused','cancelled'].includes(body.status)) return fail(res, 400, 'invalid status');
   if (body.progress !== undefined) body.progress = Number(body.progress);
@@ -193,7 +198,8 @@ app.put('/api/goals/:id', authMiddleware, async (req, res) => {
   ok(res, { goal: mapGoal(r.rows[0]) });
 });
 app.delete('/api/goals/:id', authMiddleware, async (req, res) => {
-  await q('DELETE FROM goals WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  const r = await q('DELETE FROM goals WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  if (r.rowCount === 0) return fail(res, 404, 'not found');
   await q('UPDATE tasks SET goal_id=NULL WHERE goal_id=$1 AND user_id=$2', [req.params.id, req.userId]);
   ok(res, { ok: true });
 });
@@ -206,15 +212,16 @@ app.get('/api/tasks', authMiddleware, async (req, res) => {
 app.post('/api/tasks', authMiddleware, async (req, res) => {
   const b = req.body || {};
   if (!b.title || String(b.title).trim().length === 0) return fail(res, 400, 'title required');
-  const r = await q(`INSERT INTO tasks (user_id,title,desc,priority,status,due,category,goal_id,notes,repeat,repeat_days,completions) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+  const r = await q(`INSERT INTO tasks (user_id,title,description,priority,status,due,category,goal_id,notes,repeat,repeat_days,completions) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
     [req.userId, String(b.title).trim(), b.desc||'', b.priority||'med', b.status||'todo', b.due||null, b.category||'', b.goalId||null, b.notes||'', b.repeat||'none', JSON.stringify(b.repeatDays||[]), JSON.stringify(b.completions||[])]);
   ok(res, { task: mapTask(r.rows[0]) });
 });
 app.put('/api/tasks/:id', authMiddleware, async (req, res) => {
   const b = req.body || {};
-  const allowed = ['title','desc','priority','status','due','category','goal_id','notes','repeat','repeat_days','completions','completed_at'];
-  // accept camelCase goalId -> goal_id
+  const allowed = ['title','description','priority','status','due','category','goal_id','notes','repeat','repeat_days','completions','completed_at'];
+  // accept camelCase
   const body = { ...b };
+  if (Object.prototype.hasOwnProperty.call(b, 'desc')) { body.description = b.desc; delete body.desc; }
   if (Object.prototype.hasOwnProperty.call(b, 'goalId')) { body.goal_id = b.goalId; delete body.goalId; }
   if (Object.prototype.hasOwnProperty.call(b, 'repeatDays')) { body.repeat_days = b.repeatDays; delete body.repeatDays; }
   if (Object.prototype.hasOwnProperty.call(b, 'completedAt')) { body.completed_at = b.completedAt; delete body.completedAt; }
@@ -230,7 +237,8 @@ app.put('/api/tasks/:id', authMiddleware, async (req, res) => {
   ok(res, { task: mapTask(r.rows[0]) });
 });
 app.delete('/api/tasks/:id', authMiddleware, async (req, res) => {
-  await q('DELETE FROM tasks WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  const r = await q('DELETE FROM tasks WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  if (r.rowCount === 0) return fail(res, 404, 'not found');
   ok(res, { ok: true });
 });
 
@@ -260,7 +268,8 @@ app.put('/api/habits/:id', authMiddleware, async (req, res) => {
   ok(res, { habit: mapHabit(r.rows[0]) });
 });
 app.delete('/api/habits/:id', authMiddleware, async (req, res) => {
-  await q('DELETE FROM habits WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  const r = await q('DELETE FROM habits WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  if (r.rowCount === 0) return fail(res, 404, 'not found');
   ok(res, { ok: true });
 });
 
@@ -286,7 +295,8 @@ app.put('/api/notes/:id', authMiddleware, async (req, res) => {
   ok(res, { note: mapNote(r.rows[0]) });
 });
 app.delete('/api/notes/:id', authMiddleware, async (req, res) => {
-  await q('DELETE FROM notes WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  const r = await q('DELETE FROM notes WHERE id=$1 AND user_id=$2', [req.params.id, req.userId]);
+  if (r.rowCount === 0) return fail(res, 404, 'not found');
   ok(res, { ok: true });
 });
 
@@ -362,6 +372,9 @@ app.get('/api/export', authMiddleware, async (req, res) => {
 
 // ---------- Health ----------
 app.get('/api/health', (req, res) => ok(res, { ok: true, service: 'routy-api' }));
+
+// 404 handler (JSON, not HTML)
+app.use((req, res) => fail(res, 404, 'not found'));
 
 // Error handler (no stack leak)
 app.use((err, req, res, next) => {

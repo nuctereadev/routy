@@ -15,3 +15,5 @@ Thumbs.db
 
 # Vercel
 .vercel
+.neon
+node_modules/
