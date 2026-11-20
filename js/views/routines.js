@@ -1,8 +1,8 @@
-import { t } from '../i18n.js?v=35';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=35';
-import { openModal, confirmDialog, toast } from '../ui.js?v=35';
-import { escapeHtml as eh } from '../util.js?v=35';
-import { getLang } from '../i18n.js?v=35';
+import { t } from '../i18n.js?v=36';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=36';
+import { openModal, confirmDialog, toast } from '../ui.js?v=36';
+import { escapeHtml as eh } from '../util.js?v=36';
+import { getLang } from '../i18n.js?v=36';
 
 export function render(mount){
   const d = getData();
@@ -19,6 +19,8 @@ export function render(mount){
     </div>`;
 
   const el = mount.querySelector('#routines-list');
+  const newBtn = mount.querySelector('#btn-new-routine');
+  if(newBtn) newBtn.onclick = ()=> openForm();
   if((d.routines||[]).length===0){
     el.innerHTML = `<div class="empty-state"><p>${t('common.empty')}</p><button class="btn btn--primary" id="empty-add">${t('routines.new')}</button></div>`;
     const eb = el.querySelector('#empty-add'); if(eb) eb.onclick = ()=> openForm();
@@ -47,7 +49,6 @@ export function render(mount){
     card.querySelector('[data-del]').onclick = async ()=>{ if(await confirmDialog(t('common.deleteConfirm'))){ await deleteItem('routines', r.id); toast(t('common.success')); render(mount); } };
     card.querySelector('[data-toggle]').onclick = async ()=>{ await updateItem('routines', r.id, { active: !r.active }); render(mount); };
   });
-  mount.querySelector('#btn-new-routine').onclick = ()=> openForm();
 }
 
 async function runRoutine(r, mount){

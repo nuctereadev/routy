@@ -1,9 +1,9 @@
-import { t } from '../i18n.js?v=35';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=35';
-import { openModal, confirmDialog, toast } from '../ui.js?v=35';
-import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=35';
-import { attachDatePicker } from '../datepicker.js?v=35';
-import { getLang } from '../i18n.js?v=35';
+import { t } from '../i18n.js?v=36';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=36';
+import { openModal, confirmDialog, toast } from '../ui.js?v=36';
+import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=36';
+import { attachDatePicker } from '../datepicker.js?v=36';
+import { getLang } from '../i18n.js?v=36';
 
 export function render(mount){
   const d = getData();
@@ -156,7 +156,7 @@ export function render(mount){
         e.preventDefault();
         const fd = new FormData(form);
         let category = fd.get('category');
-        if(category==='__new__'){ category = fd.get('newcat'); if(category){ (await import('../store.js?v=35')).addCategory('goals', category); } }
+        if(category==='__new__'){ category = fd.get('newcat'); if(category){ (await import('../store.js?v=36')).addCategory('goals', category); } }
         let start = fd.get('start'); let target = fd.get('target');
         if(getLang()==='fa'){ start = shamsiToGregorian(start); target = shamsiToGregorian(target); }
         const payload = {

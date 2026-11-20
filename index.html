@@ -8,7 +8,7 @@
   <meta name="description" content="ROUTY — personal productivity application">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self';">
   <title>ROUTY</title>
-  <link rel="stylesheet" href="style.css?v=35">
+  <link rel="stylesheet" href="style.css?v=36">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%231f9d4f' d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg>">
 </head>
@@ -62,12 +62,21 @@
   <script>
     // Force-clear stale caches/SW on version mismatch OR ?clear=1 (fixes mobile stale data)
     (function(){
-      var V = '33';
+      var V = '36';
       var forceClear = /[?&]clear=1/.test(location.search);
       try {
         if (forceClear || localStorage.getItem('routy_app_version') !== V) {
+          // Preserve auth session, token, theme, language
+          var _session = localStorage.getItem('routy_session');
+          var _token = localStorage.getItem('routy_token');
+          var _theme = localStorage.getItem('routy_theme');
+          var _lang = localStorage.getItem('routy_lang');
           localStorage.clear();
           sessionStorage.clear();
+          if(_session) localStorage.setItem('routy_session', _session);
+          if(_token) localStorage.setItem('routy_token', _token);
+          if(_theme) localStorage.setItem('routy_theme', _theme);
+          if(_lang) localStorage.setItem('routy_lang', _lang);
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(regs){
               regs.forEach(function(r){ r.unregister(); });
@@ -95,6 +104,6 @@
     </div>
   </noscript>
 
-  <script type="module" src="js/main.js?v=35"></script>
+  <script type="module" src="js/main.js?v=36"></script>
 </body>
 </html>

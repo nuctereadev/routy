@@ -1,11 +1,11 @@
-import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=35';
-import { getLang, setLang } from './i18n.js?v=35';
-import { t } from './i18n.js?v=35';
-import { isAuthenticated, currentUser, logout, verifySession } from './auth.js?v=35';
-import { getData, load } from './store.js?v=35';
-import { registerRoute, initRouter, navigate } from './router.js?v=35';
-import { toast } from './ui.js?v=35';
-import { USE_API } from './config.js?v=35';
+import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=36';
+import { getLang, setLang } from './i18n.js?v=36';
+import { t } from './i18n.js?v=36';
+import { isAuthenticated, currentUser, logout, verifySession } from './auth.js?v=36';
+import { getData, load } from './store.js?v=36';
+import { registerRoute, initRouter, navigate } from './router.js?v=36';
+import { toast } from './ui.js?v=36';
+import { USE_API } from './config.js?v=36';
 
 // Global error handler to surface JS errors (helps diagnose mobile issues)
 window.addEventListener('error', function(e){
@@ -16,35 +16,37 @@ window.addEventListener('unhandledrejection', function(e){
 });
 
 // Import views
-import * as AuthView from './views/auth.js?v=35';
-import * as Dashboard from './views/dashboard.js?v=35';
-import * as Goals from './views/goals.js?v=35';
-import * as Tasks from './views/tasks.js?v=35';
-import * as Routines from './views/routines.js?v=35';
-import * as Planner from './views/planner.js?v=35';
-import * as Habits from './views/habits.js?v=35';
-import * as Journal from './views/journal.js?v=35';
-import * as Stats from './views/stats.js?v=35';
-import * as Settings from './views/settings.js?v=35';
-import * as Search from './views/search.js?v=35';
+import * as AuthView from './views/auth.js?v=36';
+import * as Dashboard from './views/dashboard.js?v=36';
+import * as Goals from './views/goals.js?v=36';
+import * as Tasks from './views/tasks.js?v=36';
+import * as Routines from './views/routines.js?v=36';
+import * as Planner from './views/planner.js?v=36';
+import * as Habits from './views/habits.js?v=36';
+import * as Journal from './views/journal.js?v=36';
+import * as Stats from './views/stats.js?v=36';
+import * as Settings from './views/settings.js?v=36';
+import * as Search from './views/search.js?v=36';
 
 // ---------- One-time local cleanup ----------
 // Removes stale demo/localStorage data and old caches so the app always
 // reflects the real database (never shows cached demo data).
 function cleanupLocalData() {
   try {
-    // Remove legacy miad_* keys from the old demo app
+    // Preserve auth session, token, theme, language across updates
+    const preserve = new Set(['routy_session', 'routy_token', 'routy_theme', 'routy_lang', 'routy_app_version']);
     const toRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k) continue;
+      if (preserve.has(k)) continue;
       if (k.startsWith('miad_') || k.startsWith('miad-')) toRemove.push(k);
-      // In API mode, also drop any locally-cached demo data
       if (USE_API && (k.startsWith('routy_data_') || k === 'routy_users')) toRemove.push(k);
+      // remove stale demo data keys
+      if (k.startsWith('routy_data_')) toRemove.push(k);
     }
     toRemove.forEach(k => localStorage.removeItem(k));
-    // Reset data version marker
-    localStorage.setItem('routy_data_version', '2');
+    localStorage.setItem('routy_data_version', '3');
   } catch (e) { /* ignore */ }
 }
 
@@ -134,12 +136,12 @@ async function afterAuth(){
     return;
   }
   try {
-    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=35');
+    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=36');
     await loadCategories(); await loadPlanner(); await loadSettings();
   } catch(e){ console.warn(e); }
   // Auto-run active daily routines (create today's tasks if not already present)
   try {
-    const store = await import('./store.js?v=35');
+    const store = await import('./store.js?v=36');
     const d = store.getData();
     const today = new Date().toLocaleDateString('en-CA');
     for (const r of (d.routines||[])) {
@@ -200,7 +202,7 @@ function bindTopControls(){
   if(moreBtn){
     moreBtn.addEventListener('click', e=>{
       e.preventDefault();
-      import('./ui.js?v=35').then(ui=>{
+      import('./ui.js?v=36').then(ui=>{
         import('/js/i18n.js?cb=' + Date.now()).then(i18n=>{
           const tt = i18n.t;
           const items = [
@@ -259,7 +261,7 @@ async function boot(){
 }
 
 // Quick add global
-window.quickAdd = (type)=>{ import('./views/quickadd.js?v=35').then(m=>m.open(type)); };
+window.quickAdd = (type)=>{ import('./views/quickadd.js?v=36').then(m=>m.open(type)); };
 
 (async () => { try { await boot(); } catch(e) {
   const box = document.createElement('div');
