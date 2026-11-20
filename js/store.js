@@ -1,6 +1,6 @@
-import { uid, now, deepClone } from './util.js?v=34';
-import { currentUser } from './auth.js?v=34';
-import { api, USE_API } from './api.js?v=34';
+import { uid, now, deepClone } from './util.js?v=35';
+import { currentUser } from './auth.js?v=35';
+import { api, USE_API } from './api.js?v=35';
 
 const DATA_VERSION = 1;
 
@@ -16,6 +16,7 @@ const defaultData = () => {
   tasks: [],
   habits: [],
   notes: [],
+  routines: [],
   categories: { goals: ['Personal','Learning','Work','Health'], tasks: ['Work','Study','Personal','Health'], notes: ['Journal','Ideas','Work'] },
   planner: { weekPriorities: [], weekGoals: [] },
   settings: { notifications: false }
@@ -46,7 +47,7 @@ export async function load(){
 function normalizeImported(obj){
   const d = defaultData();
   const merged = { ...d, ...obj, version: DATA_VERSION };
-  for(const k of ['goals','tasks','habits','notes']){
+  for(const k of ['goals','tasks','habits','notes','routines']){
     merged[k] = (merged[k]||[]).filter(x=>x && typeof x==='object' && !Array.isArray(x));
   }
   if(!merged.categories) merged.categories = d.categories;
@@ -91,6 +92,7 @@ export async function addItem(collection, item){
       else if(collection==='tasks'){ const r = await api.createTask(item); rec = r.task; }
       else if(collection==='habits'){ const r = await api.createHabit(item); rec = r.habit; }
       else if(collection==='notes'){ const r = await api.createNote(item); rec = r.note; }
+      else if(collection==='routines'){ const r = await api.createRoutine(item); rec = r.routine; }
       else { rec = { id: uid(), createdAt: now(), updatedAt: now(), ...item }; }
       d[collection].push(rec);
       return rec;
@@ -113,6 +115,7 @@ export async function updateItem(collection, id, patch){
       else if(collection==='tasks'){ const r = await api.updateTask(id, patch); rec = r.task; }
       else if(collection==='habits'){ const r = await api.updateHabit(id, patch); rec = r.habit; }
       else if(collection==='notes'){ const r = await api.updateNote(id, patch); rec = r.note; }
+      else if(collection==='routines'){ const r = await api.updateRoutine(id, patch); rec = r.routine; }
       else if(collection==='planner'){ await api.savePlanner(patch); rec = d[collection][idx]; }
       else if(collection==='settings'){ await api.saveSettings(patch); rec = d[collection][idx]; }
       else { rec = { ...d[collection][idx], ...patch, updatedAt: now() }; }
@@ -133,6 +136,7 @@ export async function deleteItem(collection, id){
       else if(collection==='tasks') await api.deleteTask(id);
       else if(collection==='habits') await api.deleteHabit(id);
       else if(collection==='notes') await api.deleteNote(id);
+      else if(collection==='routines') await api.deleteRoutine(id);
     } catch(e){ console.error(e); throw e; }
   }
   d[collection] = d[collection].filter(x=>x.id!==id);

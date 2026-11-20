@@ -1,8 +1,8 @@
-import { t, getLang } from '../i18n.js?v=34';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=34';
-import { openModal, confirmDialog, toast } from '../ui.js?v=34';
-import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=34';
-import { attachDatePicker } from '../datepicker.js?v=34';
+import { t, getLang } from '../i18n.js?v=35';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=35';
+import { openModal, confirmDialog, toast } from '../ui.js?v=35';
+import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=35';
+import { attachDatePicker } from '../datepicker.js?v=35';
 
 /**
  * Full task editor. Can be opened from anywhere (dashboard quick add, planner,

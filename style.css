@@ -1181,3 +1181,4 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 860px) {
   .dp-popover { width: calc(100vw - 2rem); max-width: 300px; }
 }
+.badge--level { background: var(--tag-ru-bg); color: var(--tag-ru-fg); }

@@ -1,9 +1,9 @@
-import { t } from '../i18n.js?v=34';
-import { getData, addItem, updateItem, deleteItem } from '../store.js?v=34';
-import { openModal, confirmDialog, toast } from '../ui.js?v=34';
-import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=34';
-import { attachDatePicker } from '../datepicker.js?v=34';
-import { getLang } from '../i18n.js?v=34';
+import { t } from '../i18n.js?v=35';
+import { getData, addItem, updateItem, deleteItem } from '../store.js?v=35';
+import { openModal, confirmDialog, toast } from '../ui.js?v=35';
+import { escapeHtml as eh, fmtDate, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=35';
+import { attachDatePicker } from '../datepicker.js?v=35';
+import { getLang } from '../i18n.js?v=35';
 
 export function render(mount){
   const d = getData();
@@ -79,6 +79,7 @@ export function render(mount){
         <div class="goal-row-card__main">
           <div class="goal-row-card__head">
             <h3 class="goal-row-card__title">${eh(g.title)}</h3>
+            <span class="badge badge--level">${g.level==='yearly'?'سالانه':g.level==='monthly'?'ماهانه':g.level==='weekly'?'هفتگی':'دلخواه'}</span>
             <span class="badge badge--${['active','completed','paused','cancelled'].includes(g.status)?g.status:'active'}">${t('goals.statuses.'+ (['active','completed','paused','cancelled'].includes(g.status)?g.status:'active'))}</span>
           </div>
           <div class="goal-row-card__meta">
@@ -120,6 +121,14 @@ export function render(mount){
         <div class="field"><label>${t('goals.category')}</label>
           <select name="category" id="goal-cat-sel">${cats.map(c=>`<option value="${eh(c)}" ${g?.category===c?'selected':''}>${eh(c)}</option>`).join('')}<option value="__new__">+ ${t('goals.addCategory')}</option></select>
         </div>
+        <div class="field"><label>سطح هدف</label>
+          <select name="level">
+            ${['yearly','monthly','weekly','custom'].map(l=>`<option value="${l}" ${g?.level===l?'selected':''}>${l==='yearly'?'سالانه':l==='monthly'?'ماهانه':l==='weekly'?'هفتگی':'دلخواه'}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>هدف والد</label>
+          <select name="parentGoalId"><option value="">-</option>${(d.goals||[]).filter(x=>x.id!==g?.id).map(x=>`<option value="${x.id}" ${g?.parentGoalId===x.id?'selected':''}>${eh(x.title)}</option>`).join('')}</select>
+        </div>
         <div class="field" id="new-cat-wrap" style="display:none"><label>${t('goals.categories')}</label><input name="newcat"></div>
         <div class="field"><label>${t('goals.start')}</label><input type="text" name="start" value="${g?.start ? (getLang()==='fa' ? gregorianToShamsi(g.start) : g.start) : ''}" placeholder="${getLang()==='fa'?'1403/08/15':'YYYY-MM-DD'}"></div>
         <div class="field"><label>${t('goals.target')}</label><input type="text" name="target" value="${g?.target ? (getLang()==='fa' ? gregorianToShamsi(g.target) : g.target) : ''}" placeholder="${getLang()==='fa'?'1403/08/15':'YYYY-MM-DD'}"></div>
@@ -147,13 +156,15 @@ export function render(mount){
         e.preventDefault();
         const fd = new FormData(form);
         let category = fd.get('category');
-        if(category==='__new__'){ category = fd.get('newcat'); if(category){ (await import('../store.js?v=34')).addCategory('goals', category); } }
+        if(category==='__new__'){ category = fd.get('newcat'); if(category){ (await import('../store.js?v=35')).addCategory('goals', category); } }
         let start = fd.get('start'); let target = fd.get('target');
         if(getLang()==='fa'){ start = shamsiToGregorian(start); target = shamsiToGregorian(target); }
         const payload = {
           title: fd.get('title'),
           desc: fd.get('desc'),
           category,
+          level: fd.get('level')||'monthly',
+          parentGoalId: fd.get('parentGoalId')||null,
           start,
           target,
           measure: fd.get('measure'),

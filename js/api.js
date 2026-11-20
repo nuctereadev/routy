@@ -1,4 +1,4 @@
-import { API_BASE, USE_API } from './config.js?v=34';
+import { API_BASE, USE_API } from './config.js?v=35';
 
 const TOKEN_KEY = 'routy_token';
 
@@ -46,6 +46,11 @@ export const api = {
   createNote:  (b) => request('/api/notes', { method:'POST', body: JSON.stringify(b) }),
   updateNote:  (id,b) => request('/api/notes/'+id, { method:'PUT', body: JSON.stringify(b) }),
   deleteNote:  (id) => request('/api/notes/'+id, { method:'DELETE' }),
+
+  listRoutines:   () => request('/api/routines'),
+  createRoutine:  (b) => request('/api/routines', { method:'POST', body: JSON.stringify(b) }),
+  updateRoutine:  (id,b) => request('/api/routines/'+id, { method:'PUT', body: JSON.stringify(b) }),
+  deleteRoutine:  (id) => request('/api/routines/'+id, { method:'DELETE' }),
 
   categories:  () => request('/api/categories'),
   addCategory: (b) => request('/api/categories', { method:'POST', body: JSON.stringify(b) }),

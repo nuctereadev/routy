@@ -1,7 +1,8 @@
 export const translations = {
   fa: {
     app: 'ROUTY',
-    nav: { home:'خانه', goals:'اهداف', tasks:'کارها', planner:'برنامه', habits:'عادات', journal:'دفترچه', stats:'آمار', settings:'تنظیمات', search:'جستجو', more:'بیشتر' },
+    nav: { home:'خانه', goals:'اهداف', tasks:'کارها', routines:'روتین‌ها', planner:'برنامه', habits:'عادات', journal:'دفترچه', stats:'آمار', settings:'تنظیمات', search:'جستجو', more:'بیشتر' },
+routines: { title:'روتین‌ها', sub:'مجموعه‌های کار تکرارشونده', new:'روتین جدید', edit:'ویرایش روتین', name:'نام روتین', desc:'توضیحات', items:'آیتم‌ها (هر خط: عنوان | اولویت | دسته)', itemsHint:'مثال: مطالعه انگلیسی 1 ساعت | high | Study', run:'اجرا', },
     auth: {
       login:'ورود', register:'ثبت‌نام', logout:'خروج', email:'ایمیل یا نام کاربری', password:'رمز عبور', fullName:'نام کامل', confirm:'تکرار رمز عبور',
       remember:'مرا به خاطر بسپار', forgot:'فراموشی رمز عبور', noAccount:'حساب ندارید؟', hasAccount:'حساب دارید؟', create:'ایجاد حساب',
@@ -63,7 +64,8 @@ prodNote:'ورود امن با دیتابیس Neon — داده‌های شما 
   },
   en: {
     app: 'ROUTY',
-    nav: { home:'Home', goals:'Goals', tasks:'Tasks', planner:'Planner', habits:'Habits', journal:'Journal', stats:'Stats', settings:'Settings', search:'Search', more:'More' },
+    nav: { home:'Home', goals:'Goals', tasks:'Tasks', routines:'Routines', planner:'Planner', habits:'Habits', journal:'Journal', stats:'Stats', settings:'Settings', search:'Search', more:'More' },
+routines: { title:'Routines', sub:'Recurring task sets', new:'New routine', edit:'Edit routine', name:'Routine name', desc:'Description', items:'Items (one per line: title | priority | category)', itemsHint:'Example: English study 1 hour | high | Study', run:'Run', },
     auth: {
       login:'Login', register:'Register', logout:'Logout', email:'Email or username', password:'Password', fullName:'Full name', confirm:'Confirm password',
       remember:'Remember me', forgot:'Forgot password', noAccount:"Don't have an account?", hasAccount:'Already have an account?', create:'Create account',

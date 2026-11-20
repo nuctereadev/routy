@@ -1,6 +1,6 @@
 // Reusable Jalali (Shamsi) date picker for text inputs.
 // Usage: attachDatePicker(inputElement)
-import { toJalaali, toGregorian, shamsiToGregorian, gregorianToShamsi } from './util.js?v=34';
+import { toJalaali, toGregorian, shamsiToGregorian, gregorianToShamsi } from './util.js?v=35';
 
 const WEEKDAYS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']; // Sat..Fri
 

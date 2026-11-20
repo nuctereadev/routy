@@ -1,11 +1,11 @@
-import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=34';
-import { getLang, setLang } from './i18n.js?v=34';
-import { t } from './i18n.js?v=34';
-import { isAuthenticated, currentUser, logout, verifySession } from './auth.js?v=34';
-import { getData, load } from './store.js?v=34';
-import { registerRoute, initRouter, navigate } from './router.js?v=34';
-import { toast } from './ui.js?v=34';
-import { USE_API } from './config.js?v=34';
+import { applyTheme, applyLang, getTheme, setTheme } from './theme.js?v=35';
+import { getLang, setLang } from './i18n.js?v=35';
+import { t } from './i18n.js?v=35';
+import { isAuthenticated, currentUser, logout, verifySession } from './auth.js?v=35';
+import { getData, load } from './store.js?v=35';
+import { registerRoute, initRouter, navigate } from './router.js?v=35';
+import { toast } from './ui.js?v=35';
+import { USE_API } from './config.js?v=35';
 
 // Global error handler to surface JS errors (helps diagnose mobile issues)
 window.addEventListener('error', function(e){
@@ -16,16 +16,17 @@ window.addEventListener('unhandledrejection', function(e){
 });
 
 // Import views
-import * as AuthView from './views/auth.js?v=34';
-import * as Dashboard from './views/dashboard.js?v=34';
-import * as Goals from './views/goals.js?v=34';
-import * as Tasks from './views/tasks.js?v=34';
-import * as Planner from './views/planner.js?v=34';
-import * as Habits from './views/habits.js?v=34';
-import * as Journal from './views/journal.js?v=34';
-import * as Stats from './views/stats.js?v=34';
-import * as Settings from './views/settings.js?v=34';
-import * as Search from './views/search.js?v=34';
+import * as AuthView from './views/auth.js?v=35';
+import * as Dashboard from './views/dashboard.js?v=35';
+import * as Goals from './views/goals.js?v=35';
+import * as Tasks from './views/tasks.js?v=35';
+import * as Routines from './views/routines.js?v=35';
+import * as Planner from './views/planner.js?v=35';
+import * as Habits from './views/habits.js?v=35';
+import * as Journal from './views/journal.js?v=35';
+import * as Stats from './views/stats.js?v=35';
+import * as Settings from './views/settings.js?v=35';
+import * as Search from './views/search.js?v=35';
 
 // ---------- One-time local cleanup ----------
 // Removes stale demo/localStorage data and old caches so the app always
@@ -57,6 +58,7 @@ function shell(){
           <a class="nav__item" data-route="dashboard" href="#dashboard"><svg class="icon icon--home"><use href="#i-home"/></svg><span class="nav__label" data-i18n="nav.home"></span></a>
           <a class="nav__item" data-route="goals" href="#goals"><svg class="icon"><use href="#i-target"/></svg><span class="nav__label" data-i18n="nav.goals"></span></a>
           <a class="nav__item" data-route="tasks" href="#tasks"><svg class="icon"><use href="#i-check"/></svg><span class="nav__label" data-i18n="nav.tasks"></span></a>
+          <a class="nav__item nav__item--mobile-hide" data-route="routines" href="#routines"><svg class="icon"><use href="#i-habit"/></svg><span class="nav__label" data-i18n="nav.routines"></span></a>
           <a class="nav__item" data-route="planner" href="#planner"><svg class="icon"><use href="#i-calendar"/></svg><span class="nav__label" data-i18n="nav.planner"></span></a>
           <a class="nav__item nav__item--mobile-hide" data-route="habits" href="#habits"><svg class="icon"><use href="#i-habit"/></svg><span class="nav__label" data-i18n="nav.habits"></span></a>
           <a class="nav__item nav__item--mobile-hide" data-route="journal" href="#journal"><svg class="icon"><use href="#i-pen"/></svg><span class="nav__label" data-i18n="nav.journal"></span></a>
@@ -132,9 +134,29 @@ async function afterAuth(){
     return;
   }
   try {
-    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=34');
+    const { loadCategories, loadPlanner, loadSettings } = await import('./store.js?v=35');
     await loadCategories(); await loadPlanner(); await loadSettings();
   } catch(e){ console.warn(e); }
+  // Auto-run active daily routines (create today's tasks if not already present)
+  try {
+    const store = await import('./store.js?v=35');
+    const d = store.getData();
+    const today = new Date().toLocaleDateString('en-CA');
+    for (const r of (d.routines||[])) {
+      if (!r.active) continue;
+      const alreadyRan = (r.items||[]).length > 0 && d.tasks.some(t => t.routineId === r.id && t.due === today);
+      if (alreadyRan) continue;
+      for (const it of (r.items||[])) {
+        const exists = d.tasks.some(tsk => tsk.title === it.title && tsk.due === today && tsk.routineId === r.id);
+        if (exists) continue;
+        await store.addItem('tasks', {
+          title: it.title, desc: it.desc||'', priority: it.priority||'med', status: 'todo',
+          due: today, category: it.category||'', goalId: r.goalId||null, notes: '',
+          repeat: it.repeat||'none', repeatDays: it.repeatDays||[], completions: [], routineId: r.id
+        });
+      }
+    }
+  } catch(e){ console.warn('routine auto-run failed', e); }
   applyI18nStatic();
   updateDate();
   initRouter();
@@ -178,10 +200,11 @@ function bindTopControls(){
   if(moreBtn){
     moreBtn.addEventListener('click', e=>{
       e.preventDefault();
-      import('./ui.js?v=34').then(ui=>{
+      import('./ui.js?v=35').then(ui=>{
         import('/js/i18n.js?cb=' + Date.now()).then(i18n=>{
           const tt = i18n.t;
           const items = [
+            {route:'routines', label: tt('nav.routines')},
             {route:'habits', label: tt('nav.habits')},
             {route:'journal', label: tt('nav.journal')},
             {route:'stats', label: tt('nav.stats')},
@@ -215,6 +238,7 @@ async function boot(){
   registerRoute('dashboard', (m,p)=>Dashboard.render(m,p));
   registerRoute('goals', (m,p)=>Goals.render(m,p));
   registerRoute('tasks', (m,p)=>Tasks.render(m,p));
+  registerRoute('routines', (m,p)=>Routines.render(m,p));
   registerRoute('planner', (m,p)=>Planner.render(m,p));
   registerRoute('habits', (m,p)=>Habits.render(m,p));
   registerRoute('journal', (m,p)=>Journal.render(m,p));
@@ -235,7 +259,7 @@ async function boot(){
 }
 
 // Quick add global
-window.quickAdd = (type)=>{ import('./views/quickadd.js?v=34').then(m=>m.open(type)); };
+window.quickAdd = (type)=>{ import('./views/quickadd.js?v=35').then(m=>m.open(type)); };
 
 (async () => { try { await boot(); } catch(e) {
   const box = document.createElement('div');

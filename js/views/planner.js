@@ -1,10 +1,10 @@
-import { t } from '../i18n.js?v=34';
-import { getData, addItem, updateItem } from '../store.js?v=34';
-import { openModal, toast } from '../ui.js?v=34';
-import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=34';
-import { attachDatePicker } from '../datepicker.js?v=34';
-import { getLang } from '../i18n.js?v=34';
-import { openTaskForm } from './tasks.js?v=34';
+import { t } from '../i18n.js?v=35';
+import { getData, addItem, updateItem } from '../store.js?v=35';
+import { openModal, toast } from '../ui.js?v=35';
+import { escapeHtml as eh, fmtDate, fmtDateShort, shamsiToGregorian, gregorianToShamsi } from '../util.js?v=35';
+import { attachDatePicker } from '../datepicker.js?v=35';
+import { getLang } from '../i18n.js?v=35';
+import { openTaskForm } from './tasks.js?v=35';
 
 let weekOffset = 0;
 
@@ -120,7 +120,7 @@ export function render(mount){
 }
 
 function savePlanner(d){
-  import('../store.js?v=34').then(async s=>{ s.getData().planner = d.planner; await s.savePlannerData(s.getData().planner); });
+  import('../store.js?v=35').then(async s=>{ s.getData().planner = d.planner; await s.savePlannerData(s.getData().planner); });
 }
 
 function textDialog(title, onSave){
